@@ -85,6 +85,9 @@ input[type=color]{width:48px;height:42px;border:1px solid var(--line);border-rad
 .linkB{all:unset;cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;justify-self:start;padding:2px 0}.linkB:hover{text-decoration:underline}
 .chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 6px 6px;cursor:pointer;display:grid;gap:5px;justify-items:center;font:inherit}
 .chip:hover{border-color:var(--ink)}
+.colsR[hidden]{display:none}.colsR{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}.colsR>span{margin-right:auto}
+.colsR input{width:52px;min-height:32px;text-align:center;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.colsR small{font-weight:400;font-size:12px;color:var(--mute);min-width:52px;font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--soft)}
 .mini{display:grid;gap:2px;width:100%;max-width:64px;justify-content:center}
 .mini i{display:block;background:var(--ink);opacity:.75;border-radius:1px}
@@ -236,6 +239,12 @@ kbd{display:inline-block;font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;bo
       <section class="card" id="lookCard" hidden>
         <h3><button class="grab" type="button" title="Drag to move this panel" aria-label="Move panel">⠿</button>More options</h3>
         <div id="moreBody" style="display:grid;gap:14px">
+        <label class="chk"><input type="checkbox" id="colsOn"> Choose the number of columns</label>
+        <div class="colsR" id="colsR" hidden><span>Columns</span>
+          <button class="ib" id="colsM" type="button" aria-label="Fewer columns">−</button>
+          <input id="colsN" type="number" min="1" step="1" inputmode="numeric" aria-label="Number of columns">
+          <button class="ib" id="colsP" type="button" aria-label="More columns">+</button>
+          <small id="colsI"></small></div>
         <label class="f"><span>Frame shape</span>
           <select id="ar">
             <option value="auto">Same as the screenshots</option>
@@ -289,7 +298,7 @@ kbd{display:inline-block;font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;bo
 {
 const $=id=>document.getElementById(id);
 const view=$('view'),vx=view.getContext('2d'),stage=$('stage');
-const S={rowH:[],auto:true,bars:true,items:[],c:2,r:2,ar:'auto',fill:false,gap:0,gc:'#000000',outer:false,max:4096,fmt:'jpg',q:100,sel:null};
+const S={rowH:[],auto:true,bars:true,items:[],c:2,r:2,custom:false,ar:'auto',fill:false,gap:0,gc:'#000000',outer:false,max:4096,fmt:'jpg',q:100,sel:null};
 let uid=0,drag=null,dl=null,V={w:0,h:0,dpr:1,k:1,ox:0,oy:0};
 const R=Math.round,fmtN=n=>R(n).toLocaleString('en-US');
 try{const o=JSON.parse(localStorage.getItem('grid-opts')||'{}');for(const k of ['fill','gc','max','fmt','bars'])if(k in o)S[k]=o[k]}catch(e){}
@@ -410,6 +419,7 @@ function options(){
   return o.sort((a,b)=>(a.empty>0)-(b.empty>0)||a.c-b.c);
 }
 function pickDefault(){
+  if(S.custom&&S.items.length){fitCustom();return} // keep the column count the user chose
   const o=options().filter(x=>!x.empty);const list=o.length?o:options();
   let best=list[0];for(const x of list)if(Math.abs(Math.log(x.ar/1.4))<Math.abs(Math.log(best.ar/1.4)))best=x;
   if(best){if(S.c!==best.c||S.r!==best.r)S.rowH=[];S.c=best.c;S.r=best.r}
@@ -573,8 +583,21 @@ function renderPanel(){
   $('ar').value=S.ar;$('bars').checked=S.bars;$('fill').checked=S.fill;$('gap').value=S.gap;$('gO').textContent=S.gap+' px';$('gc').value=S.gc;$('outer').checked=S.outer;
   $('max').value=String(S.max);$('fmt').value=S.fmt;$('q').value=S.q;$('qO').textContent=S.q;$('qW').hidden=S.fmt!=='jpg';expLabel();
 }
-function render(){applySubs();if(S.items.length&&!options().some(o=>o.c===S.c&&o.r===S.r))pickDefault();renderPanel();draw();sizeSoon();$('copyB').disabled=!S.items.length;commit()}
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;clearSubs();S.c=+b.dataset.c;S.r=+b.dataset.r;S.rowH=[];render()});
+/* custom column count: any number from 1 to the number of screenshots; rows follow from it */
+function fitCustom(){const n=S.items.length;S.c=Math.max(1,Math.min(n,Math.round(S.c)||1));const r=Math.ceil(n/S.c);if(r!==S.r){S.r=r;S.rowH=[]}}
+function render(){applySubs();const n=S.items.length;
+  if(n&&S.custom&&!anySub())fitCustom();else if(n&&!options().some(o=>o.c===S.c&&o.r===S.r))pickDefault();
+  renderPanel();renderCols();draw();sizeSoon();$('copyB').disabled=!n;commit()}
+function renderCols(){const n=S.items.length;if(!n)return;
+  $('colsOn').checked=!!S.custom;$('colsR').hidden=!S.custom;$('colsN').max=n;if(document.activeElement!==$('colsN'))$('colsN').value=S.c;
+  $('colsM').disabled=S.c<=1;$('colsP').disabled=S.c>=n;$('colsI').textContent=S.r===1?'1 row':S.r+' rows'}
+function setCols(c){const n=S.items.length;if(!n)return;c=Math.max(1,Math.min(n,Math.round(c)||1));
+  const had=anySub();clearSubs();S.custom=true;S.c=c;S.r=0;fitCustom();render();if(had)say('Subtitle strips cleared for the new column count')}
+$('colsOn').addEventListener('change',e=>{if(e.target.checked)setCols(S.c);else{S.custom=false;S.rowH=[];pickDefault();render()}});
+$('colsM').onclick=()=>setCols(S.c-1);$('colsP').onclick=()=>setCols(S.c+1);
+$('colsN').addEventListener('change',e=>setCols(+e.target.value));
+$('colsN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setCols(+e.target.value)}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;clearSubs();S.custom=false;S.c=+b.dataset.c;S.r=+b.dataset.r;S.rowH=[];render()});
 $('strip').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const id=+li.dataset.id,i=S.items.findIndex(x=>x.id===id),b=e.target.closest('button');
   if(b&&b.dataset.a==='s'){const it=S.items[i];S.sel=id;if(it.sub){setSub(it,false);render();say('Whole frame again')}else{const g=S.c>1,res=setSub(it,true);render();subMsg(it,res,g)}return}
   if(b){const a=b.dataset.a;if(a==='x'){S.items.splice(i,1);if(S.sel===id)S.sel=(S.items[Math.min(i,S.items.length-1)]||{}).id||null;pickDefault()}
@@ -696,7 +719,7 @@ function setSub(it,on){
     const r=S.items.indexOf(it),res=fitSubtitle(r,it);it.subH=S.rowH[r];return res}
   if(!on&&it.sub){it.sub=false;it.subH=null;it.oy=0;it.subI=null;
     if(!anySub()){const p=S.prevLay;S.prevLay=null;S._subIds=null;S.items.forEach(i=>i.fullH=null);
-      if(p&&options().some(o=>o.c===p.c&&o.r===p.r)){S.c=p.c;S.r=p.r;S.rowH=p.rowH}else{S.rowH=[];pickDefault()}}}}
+      if(p&&(S.custom||options().some(o=>o.c===p.c&&o.r===p.r))){S.c=p.c;S.r=p.r;S.rowH=p.rowH}else{S.rowH=[];pickDefault()}}}}
 function clearSubs(){for(const it of S.items)if(it.sub){it.sub=false;it.subH=null;it.oy=0;it.subI=null}S.items.forEach(i=>i.fullH=null);S.prevLay=null;S._subIds=null}
 function subMsg(it,res,wasGrid){const b=it._band,n=findSubs(it).length,pre=wasGrid?'One column now, so the subtitle sits under its scene. ':'';
   say(pre+(res==='none'?"Couldn't find a subtitle, showing the bottom. Drag inside the strip to adjust":
@@ -800,7 +823,7 @@ $('keys').addEventListener('click',e=>{if(e.target.id==='keys')keysOpen(false)})
 
 /* ---------- history ---------- */
 let hist=[],hi=-1,restoring=false;
-const SK=['c','r','ar','fill','gap','gc','outer','bars','rowH'];
+const SK=['c','r','custom','ar','fill','gap','gc','outer','bars','rowH'];
 function snapG(){const o={items:S.items.map(i=>({...i})),sel:S.sel};for(const k of SK)o[k]=Array.isArray(S[k])?S[k].slice():S[k];return o}
 function keyOf(o){return JSON.stringify([o.items.map(i=>[i.id,+i.zoom.toFixed(3),+i.ox.toFixed(3),+i.oy.toFixed(3)]),SK.map(k=>o[k])])}
 function commit(){if(restoring)return;const o=snapG(),k=keyOf(o);if(hi>=0&&keyOf(hist[hi])===k){hist[hi].sel=S.sel;return}
@@ -842,7 +865,7 @@ document.addEventListener('keydown',e=>{
     setPos(it,dx?nx:null,dy?ny:null);flashGuide(it);draw();syncPos();sizeSoon();clearTimeout(wt);wt=setTimeout(commit,400);return}
   if(inField||(e.altKey&&!e.key.startsWith('Arrow')))return;
   if(e.key==='?'){keysOpen($('keys').hidden);return}
-  if(/^[1-9]$/.test(e.key)){const o=options()[+e.key-1];if(o){clearSubs();S.c=o.c;S.r=o.r;S.rowH=[];render()}return}
+  if(/^[1-9]$/.test(e.key)){const o=options()[+e.key-1];if(o){clearSubs();S.custom=false;S.c=o.c;S.r=o.r;S.rowH=[];render()}return}
   const i=selIdx();if(i<0)return;const n=S.items.length,it=S.items[i];
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();S.items.splice(i,1);S.sel=(S.items[Math.min(i,n-2)]||{}).id||null;pickDefault();render();return}
   if(e.key==='+'||e.key==='='){it.zoom=Math.min(5,it.zoom*1.1);render();return}
