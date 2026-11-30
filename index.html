@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Screenshot Grid</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -121,9 +122,6 @@ kbd{display:inline-block;font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;bo
 .ver{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .contact{max-width:1400px;margin:0 auto;padding:0 max(2vw,12px) 20px;font-size:13px;color:var(--mute)}
 .contact a{color:var(--ink);font-weight:600}.contact b{color:var(--ink)}
-.stageContact{position:absolute;right:14px;bottom:14px;margin:0;white-space:nowrap;text-align:right;font-size:12px;line-height:1.4;color:rgba(255,255,255,.55);pointer-events:auto}
-.stageContact a,.stageContact b{color:rgba(255,255,255,.85);font-weight:600}
-@media(max-width:700px){.stageContact{display:none}}
 [hidden]{display:none!important}
 .tipB{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--mute);font:italic 700 12px/1 Georgia,serif;cursor:pointer;padding:0;flex:none}
 .tipB:hover{color:var(--ink)}.tipB[aria-expanded=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -214,7 +212,6 @@ kbd{display:inline-block;font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;bo
       <div id="empty"><div>
         <h2>Add your screenshots</h2>
         <p>Pick as many caps as you like, drop them here, or paste with Ctrl+V. The tool suggests every grid that fits them.</p>
-        <p style="font-size:13px;margin:-4px 0 14px">Suggestions or problems? X <a href="https://x.com/aka7mto" target="_blank" rel="noopener">@aka7mto</a> · Discord <b>7mto</b></p>
         <button class="btn pri" id="add2" type="button">Add screenshots</button>
       </div></div>
       <div class="info" id="info" hidden>
@@ -223,7 +220,6 @@ kbd{display:inline-block;font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;bo
         <span id="iSizeW">File <b id="iSize">…</b></span>
       </div>
       <p id="msg" role="status"></p>
-      <p class="stageContact">Suggestions or problems? X <a href="https://x.com/aka7mto" target="_blank" rel="noopener">@aka7mto</a> · Discord <b>7mto</b></p>
     </div>
 
     <div class="gut" id="gR" title="Drag to resize · double-click to hide"><button class="gtog" id="tR" type="button" aria-label="Hide right panel">›</button></div>
@@ -284,12 +280,11 @@ kbd{display:inline-block;font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;bo
     </aside>
   </div>
 </div>
-<footer class="contact">Suggestions, edit requests or a problem? Message me on <a href="https://x.com/aka7mto" target="_blank" rel="noopener">X @aka7mto</a> or Discord <b>7mto</b>.</footer>
+<footer class="contact">Based on <a href="https://github.com/7mt0/screenshot-grid" target="_blank" rel="noopener">Screenshot Grid</a> by 7mto. Suggestions, edit requests or a problem? Message me on <a href="https://x.com/abdallah28r" target="_blank" rel="noopener">X @abdallah28r</a>.</footer>
 <div class="keys" id="keys" hidden role="dialog" aria-modal="true" aria-labelledby="keysT"><div>
   <h2 id="keysT">Keyboard shortcuts <button class="btn small" id="keysX" type="button">Close</button></h2>
   <table><tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Paste screenshots</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td><td>Replace the selected frame with the pasted screenshot</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Copy the whole grid as an image — paste it straight into X</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Download</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Add screenshots</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr><tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>Move the picture inside the selected frame 1 px (add <kbd>Shift</kbd> for 10 px)</td></tr><tr><td><kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>Select another frame</td></tr><tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Zoom the selected frame</td></tr><tr><td><kbd>C</kbd></td><td>Centre the picture inside the frame</td></tr><tr><td><kbd>0</kbd></td><td>Reset the selected frame</td></tr><tr><td><kbd>Delete</kbd></td><td>Remove the selected frame</td></tr><tr><td><kbd>1</kbd> … <kbd>9</kbd></td><td>Pick layout 1–9 from the list</td></tr><tr><td><kbd>?</kbd></td><td>Show this list</td></tr><tr><td><kbd>Esc</kbd></td><td>Close</td></tr></table>
   <p>On a Mac use <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.</p>
-  <p>Suggestions, edit requests or a problem? X <a href="https://x.com/aka7mto" target="_blank" rel="noopener">@aka7mto</a> · Discord <b>7mto</b></p>
 </div></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="rfile" accept="image/*" hidden>
@@ -503,7 +498,7 @@ function draw(){
     vx.fillStyle='rgba(0,0,0,.85)';vx.fillRect(V.ox+G.W*V.k/2-tw/2,y+6,tw,22);vx.fillStyle='#fff';vx.textBaseline='middle';vx.fillText(t,V.ox+G.W*V.k/2-tw/2+8,y+17.5);vx.restore()}
   if(drag&&drag.mode==='swap'){const it=drag.it,tw=150,th=tw*it.ih/it.iw;vx.save();vx.globalAlpha=.85;vx.shadowColor='rgba(0,0,0,.6)';vx.shadowBlur=16;
     vx.drawImage(it.im,drag.px-tw/2,drag.py-th/2,tw,th);vx.globalAlpha=1;vx.shadowColor='transparent';vx.lineWidth=2;vx.strokeStyle='#e3392b';vx.strokeRect(drag.px-tw/2,drag.py-th/2,tw,th);vx.restore()}
-  $('iDim').textContent=`${fmtN(G.W)} × ${fmtN(G.H)} px`;$('iCell').textContent=`${fmtN(G.cw)} × ${fmtN(G.ch)}`;fitContact();
+  $('iDim').textContent=`${fmtN(G.W)} × ${fmtN(G.H)} px`;$('iCell').textContent=`${fmtN(G.cw)} × ${fmtN(G.ch)}`;
 }
 function cellAt(e){const r=view.getBoundingClientRect(),x=(e.clientX-r.left-V.ox)/V.k,y=(e.clientY-r.top-V.oy)/V.k;
   return V.G&&V.G.cells.find(c=>x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h)||null}
@@ -760,7 +755,7 @@ function build(png){return new Promise(res=>{const G=geo(+S.max),o=document.crea
   drawCells(o.getContext('2d'),G,1);o.toBlob(b=>res(b),!png&&S.fmt==='jpg'?'image/jpeg':'image/png',S.q/100)})}
 let st,seq=0;
 function sizeSoon(){clearTimeout(st);if(!S.items.length)return;$('iSize').textContent='…';st=setTimeout(async()=>{const my=++seq;const b=await build();if(my!==seq||!b)return;
-  const mb=b.size/1048576;$('iSize').textContent=$('pSize').textContent=mb>=1?mb.toFixed(1)+' MB':R(b.size/1024)+' KB';$('pSize').style.color=mb>5?'#e3392b':'';fitContact();
+  const mb=b.size/1048576;$('iSize').textContent=$('pSize').textContent=mb>=1?mb.toFixed(1)+' MB':R(b.size/1024)+' KB';$('pSize').style.color=mb>5?'#e3392b':'';
   const over=mb>5;$('iSizeW').classList.toggle('warn',over);$('iSizeW').title=over?'Over 5 MB: X will recompress it':'';
   $('xHint').textContent=over?'Over X\'s 5 MB limit: lower JPG quality, pick a smaller size, or use JPG instead of PNG.':'X uploads images up to 5 MB and 4096 × 4096 px. Keep under both and it won\'t shrink your grid further.'},500)}
 async function save(){
@@ -879,10 +874,7 @@ document.addEventListener('keydown',e=>{
   S.sel=S.items[j].id;
   render();
 });
-// the contact line hides itself when the info pills need the room (the footer still has it)
-function fitContact(){const c=document.querySelector('.stageContact');if(!c)return;c.style.visibility='';if($('info').hidden)return;
-  const r=Math.max(0,...[...document.querySelectorAll('#info span')].map(e=>e.getBoundingClientRect().right));c.style.visibility=r+12>c.getBoundingClientRect().left?'hidden':''}
-const ro=new ResizeObserver(()=>{layout();draw();fitContact()});ro.observe(stage);
+const ro=new ResizeObserver(()=>{layout();draw()});ro.observe(stage);
 
 applyMore();
 layout();render();

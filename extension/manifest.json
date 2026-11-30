@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Screenshot Grid Plus",
+  "short_name": "Screenshot Grid",
+  "version": "1.0.0",
+  "description": "Put episode screenshots into a clean grid: whole frames, sorted by time, black bars removed, custom columns. Runs offline in your browser.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open Screenshot Grid",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
